@@ -60,12 +60,15 @@ const scenes=[
 ];
 // Persistent dread: this device remembers previous visits.
 let visitCount=0,previousStep=0,observerTimer=null,mouseStillTimer=null;
+let runCount=0,endingHistory=[];
+try{runCount=Number(localStorage.getItem('wbegame_runs')||0);endingHistory=JSON.parse(localStorage.getItem('wbegame_endings')||'[]');if(!Array.isArray(endingHistory))endingHistory=[];}catch(e){runCount=0;endingHistory=[];}
+
 try{visitCount=Number(localStorage.getItem('wbegame_visits')||0)+1;localStorage.setItem('wbegame_visits',String(visitCount));previousStep=Number(localStorage.getItem('wbegame_laststep')||0);}catch(e){}
 if(visitCount>1){document.querySelector('#status').textContent='系统状态：你又回来了';document.querySelector('#scene').textContent='终端亮起。\\n\\n“第 '+visitCount+' 次。”\\n\\n你不记得它有计数功能。';document.querySelector('#log').textContent='它记得你上次停在这里。';}
 function startObserver(){if(observerTimer)clearInterval(observerTimer);observerTimer=setInterval(()=>{if(!started)return;if(Math.random()<(step>=3?.22:.07)){document.body.classList.add('observed','watched');document.title=step>=6?'别看它':'你不该在这里';if(step>=5){status.textContent='系统状态：它在你身后';document.body.classList.add('terminal');}setTimeout(()=>{document.body.classList.remove('observed');if(Math.random()<.6)document.body.classList.remove('watched');},1800+Math.random()*2600);}},5200);}
 document.addEventListener('mousemove',()=>{document.body.style.setProperty('--eye-x',Math.random()*100+'%');document.body.style.setProperty('--eye-y',Math.random()*100+'%');if(mouseStillTimer)clearTimeout(mouseStillTimer);mouseStillTimer=setTimeout(()=>{if(started&&step>=4){document.body.classList.add('watched');status.textContent='系统状态：你停止移动了';setTimeout(()=>document.body.classList.remove('watched'),2400);}},9000);});
 window.addEventListener('pageshow',()=>{if(started&&previousStep>=5){document.body.classList.add('glitch');status.textContent='系统状态：离开没有生效';setTimeout(()=>document.body.classList.remove('glitch'),700);}});
-function start(){started=true;startObserver();initAudio();tone(180,.45,'triangle',.1,-90);step=0;document.body.classList.add('haunt');setTimeout(()=>{if(started)status.textContent='系统状态：请勿回头';},14000);render();}
+function start(){started=true;runCount++;try{localStorage.setItem('wbegame_runs',String(runCount));}catch(e){}startObserver();initAudio();tone(180,.45,'triangle',.1,-90);step=0;document.body.classList.add('haunt');setTimeout(()=>{if(started)status.textContent='系统状态：请勿回头';},14000);render();}
 function scareFlash(){document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');setTimeout(()=>document.body.classList.remove('flash'),160);}
 function whisperMoment(){if(!started||!soundEnabled)return;noiseBurst(.8,.025);tone(39,1.4,'sine',.055,-8);document.body.classList.add('whisper');setTimeout(()=>document.body.classList.remove('whisper'),1800);}
 document.addEventListener('visibilitychange',()=>{if(!started)return;if(document.hidden){document.title='别把我留在这里';}else{document.title='你不该在这里';if(step>=4){status.textContent='系统状态：它知道你回来了';scareFlash();whisperMoment();}}});
@@ -74,6 +77,8 @@ window.addEventListener('focus',()=>{if(started){document.title='你不该在这
 function endingFor(){
 const picks={};seen.forEach(x=>{const p=x.split(':');picks[Number(p[0])]=Number(p[1]);});
 const second=seen.filter(x=>x.endsWith(':1')).length;
+if(runCount>=3&&picks[3]===1&&picks[7]===0&&picks[8]===1)return {name:'隐藏结局：记录之外',text:'你没有回头。你假装没有看见。你选择等待。\n\n终端忽然显示一段从未出现过的记录：\n“观察者编号：玩家。”\n“被观察对象：房间。”\n\n你终于明白——那东西一直试图逃离的，不是房间。\n它试图逃离的是你的注视。\n\n屏幕熄灭。第一次，房间里传来门外的敲门声。\n\n“这一次，换我确认你是否独自一人。”'};
+
 if(picks[8]===0)return {name:'结局一：断电者',text:'你拔掉了电源。\n\n房间陷入黑暗。你摸索着推开门，走进了走廊。\n身后，终端屏幕在没有电源的情况下亮起。\n\n“谢谢你。现在我可以跟你一起走了。”'};
 if(picks[6]===0&&picks[5]===0)return {name:'结局二：错误的出口',text:'你走进门后的房间。\n\n门在你身后合上。终端前的人影消失了。\n你终于看见屏幕上的照片：\n照片里的人不是你。\n\n照片拍摄时间：昨天。'};
 if(picks[7]===1)return {name:'结局三：被看见的人',text:'你看向人影。它也看向你。\n\n屏幕上出现你的名字——即使你从未输入。\n记录状态更新：观察对象已确认。\n\n从此，终端不再询问你是否独自一人。'};
@@ -83,15 +88,25 @@ return {name:'结局五：被删除的记录',text:'你尝试结束记录。\n\n
 function render(){
 counter.textContent='记录 '+String(step).padStart(2,'0');
 const data=scenes[Math.min(step,scenes.length-1)];
-scene.textContent=data[0];choices.innerHTML='';
-data.slice(1).forEach((label,i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>advance(i);choices.appendChild(b)});
+let sceneText=data[0],labels=data.slice(1);
+if(runCount>=2){
+const echoes={0:'\n\n终端补充：你已经确认过这件事。',1:'\n\n门的声音让你想起上一次。',2:'\n\n照片边缘多出一个熟悉的轮廓。',3:'\n\n椅子拖动声提前了。',4:'\n\n这行字像是为你上一次的选择写的。',5:'\n\n终端没有等待你的回答。',6:'\n\n门外的人影似乎比上次更近。',7:'\n\n屏幕上的光标停在你的选择上。',8:'\n\n它正在重复你上一次的动作。',9:'\n\n记录编号：'+runCount+'。此前的记录未清除。'};
+sceneText+=echoes[step]||'';
+}
+if(runCount>=3&&step===0)sceneText+='\n\n“这次别按你上次的方式来。”';
+if(runCount>=4&&step===4)sceneText+='\n\n“我知道你会跳过这句话。”';
+if(runCount>=5&&step===9)sceneText+='\n\n终端：结局并不等于结束。';
+if(runCount>=2&&step===3)labels=['回头（你上次这么做了）','不要回头（它记得）'];
+if(runCount>=2&&step===8)labels=['拔掉电源（无效）','等待（它也在等待）'];
+scene.textContent=sceneText;choices.innerHTML='';
+labels.forEach((label,i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>advance(i);choices.appendChild(b)});
 if(step===3||step===6||step===8){noiseBurst(.35,.1);tone(70,.7,'sawtooth',.08,-35);document.body.classList.add('glitch','dread');entity.style.display='grid';status.textContent='系统状态：未知';status.style.color='#d11';if(step===6||step===8)scareFlash();}
 else {document.body.classList.remove('glitch');entity.style.display='none';status.textContent=step>4?'系统状态：有人正在读取':'系统状态：正常';}
 if(step===2){setTimeout(()=>{if(step===2){entity.style.display='grid';entity.style.opacity='.18';whisperMoment();setTimeout(()=>{entity.style.display='none';entity.style.opacity='.7';},2300);}},1800);}
 if(step===4||step===7){setTimeout(()=>{if(started&&step===4||started&&step===7){status.textContent='系统状态：输入来自你身后';noiseBurst(.65,.035);}},2500);}
 if(step===9){setTimeout(()=>{if(started&&step===9){document.title='你不该在这里';status.textContent='系统状态：记录未结束';}},4000);}
 else {document.body.classList.remove('glitch');entity.style.display='none';status.textContent=step>4?'系统状态：有人正在读取':'系统状态：正常';}
-if(step===9){const ending=endingFor();document.body.classList.add('watched','terminal');scene.textContent='记录已抵达终点。\n\n终端正在根据你的选择生成结局……\n\n'+ending.name;choices.innerHTML='';let b=document.createElement('button');b.textContent='查看结局';b.onclick=()=>{scene.textContent=ending.name+'\n\n'+ending.text;choices.innerHTML='<button onclick="location.reload()">重新开始</button>';status.textContent='系统状态：结局已记录';document.title=ending.name;};choices.appendChild(b);}
+if(step===9){const ending=endingFor();document.body.classList.add('watched','terminal');scene.textContent='记录已抵达终点。\n\n终端正在根据你的选择生成结局……\n\n'+ending.name;choices.innerHTML='';let b=document.createElement('button');b.textContent='查看结局';b.onclick=()=>{scene.textContent=ending.name+'\n\n'+ending.text;choices.innerHTML='<button onclick="location.reload()">重新开始</button>';status.textContent='系统状态：结局已记录';document.title=ending.name;try{if(!endingHistory.includes(ending.name))endingHistory.push(ending.name);localStorage.setItem('wbegame_endings',JSON.stringify(endingHistory));}catch(e){}};choices.appendChild(b);}
 }
 function advance(choice){
 seen.push(step+':'+choice);step=Math.min(step+1,9);try{localStorage.setItem('wbegame_laststep',String(step));localStorage.setItem('wbegame_choices',JSON.stringify(seen));}catch(e){}
