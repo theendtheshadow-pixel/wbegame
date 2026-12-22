@@ -46,7 +46,39 @@ function initAudio(){if(!soundEnabled)return;try{audioCtx=audioCtx||new (window.
 function tone(freq,duration,type='sine',volume=.12,slide=0){if(!soundEnabled)return;initAudio();if(!audioCtx||!masterGain)return;try{let o=audioCtx.createOscillator(),g=audioCtx.createGain(),now=audioCtx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(1,freq+slide),now+duration);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(volume,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(masterGain);o.start(now);o.stop(now+duration+.03);}catch(e){}}
 function noiseBurst(duration=.22,volume=.07){if(!soundEnabled)return;initAudio();if(!audioCtx||!masterGain)return;try{let n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);let src=audioCtx.createBufferSource(),g=audioCtx.createGain();g.gain.value=volume;src.buffer=buf;src.connect(g);g.connect(masterGain);src.start();}catch(e){}}
 function toggleSound(){soundEnabled=!soundEnabled;document.querySelector('#soundToggle').textContent='声音：'+(soundEnabled?'开启':'关闭');if(soundEnabled)initAudio();else if(masterGain)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);else return;if(soundEnabled&&masterGain)masterGain.gain.setTargetAtTime(.22,audioCtx.currentTime,.15);}
-function toggleCollection(){const p=document.querySelector("#collectionPanel");if(p.hidden)openCollection();else closeCollection();}\nfunction closeCollection(){document.querySelector("#collectionPanel").hidden=true;document.querySelector("#collectionToggle").textContent="结局收集";document.querySelector("#endingDetail").textContent="";}\nfunction openCollection(){document.querySelector("#collectionPanel").hidden=false;document.querySelector("#collectionToggle").textContent="收起结局收集";renderCollection();}\nconst endingAnalyses={\n"结局一：断电者":"【剧情解析】\n拔掉电源看似切断终端与异常的联系，但屏幕在断电后仍亮起，说明异常不依赖设备供电。\n\n【隐含含义】\n终端更像媒介而非源头。“跟你一起走”暗示玩家把异常带出了房间。这不是驱逐，而是异常位置的转移。",\n"结局二：错误的出口":"【剧情解析】\n门后并非外部，而是同一空间的变体。照片中的人不是玩家，拍摄时间又早于当前记录，打破身份与时间的对应。\n\n【隐含含义】\n出口可能只是空间循环的一部分。玩家以为离开，实际进入另一份记录；“错误”既指出口，也指对现实边界的误判。",\n"结局三：被看见的人":"【剧情解析】\n玩家主动看向人影，终端随即确认观察对象。凝视让玩家身份被系统锁定。\n\n【隐含含义】\n恐怖从“有东西在看我”转为“我也参与观察”。玩家不再只是操作者，而成为记录内部的对象。",\n"结局四：循环记录":"【剧情解析】\n房间回到开场状态，终端再次询问玩家是否独自一人，形成首尾闭环。\n\n【隐含含义】\n循环不只是重置，而是把玩家选择纳入系统。重新开始可能是同一事件再次发生；多周目文本暗示终端记得此前访问。",\n"结局五：被删除的记录":"【剧情解析】\n玩家尝试结束记录，终端否认玩家存在，但影子仍留在墙上。文字删除没有抹去残留。\n\n【隐含含义】\n记录与存在并不等价。系统可以删除叙述，却无法清除所有痕迹；影子也可理解为玩家在游戏之外留下的痕迹。",\n"隐藏结局：记录之外":"【剧情解析】\n终端将观察者标记为玩家、被观察对象标记为房间，颠倒此前的主客关系。异常想逃离的并非房间，而是玩家的注视。\n\n【隐含含义】\n故事把游戏媒介本身纳入剧情：玩家的观看与反复进入构成囚笼。最后的敲门反转观察关系，终端开始确认玩家是否独自一人。它不揭示实体本质，而让玩家成为被确认的对象。"};\nfunction renderCollection(){const list=document.querySelector("#collectionList"),detail=document.querySelector("#endingDetail");list.innerHTML="";detail.textContent="选择一个已解锁的结局以查看详细解析。";const unlocked=new Set(endingHistory);["结局一：断电者","结局二：错误的出口","结局三：被看见的人","结局四：循环记录","结局五：被删除的记录","隐藏结局：记录之外"].forEach(name=>{const b=document.createElement("button");if(unlocked.has(name)){b.textContent="▣ "+name;b.onclick=()=>{detail.textContent=name+"\n\n"+(endingAnalyses[name]||"暂无解析。");};}else{b.textContent=name.startsWith("隐藏")?"▧ 隐藏结局：未解锁":"▧ "+name+"（未解锁）";b.disabled=true;b.style.opacity=".45";}list.appendChild(b);});}\nfunction resetRuns(){
+function toggleCollection(){const p=document.querySelector("#collectionPanel");if(p.hidden)openCollection();else closeCollection();}\nfunction closeCollection(){document.querySelector("#collectionPanel").hidden=true;document.querySelector("#collectionToggle").textContent="结局收集";document.querySelector("#endingDetail").textContent="";}\nfunction openCollection(){document.querySelector("#collectionPanel").hidden=false;document.querySelector("#collectionToggle").textContent="收起结局收集";renderCollection();}\nconst endingAnalyses={
+"结局一：断电者":`【剧情解析】
+拔掉电源看似切断终端与异常的联系，但屏幕在断电后仍亮起，说明异常不依赖设备供电。
+
+【隐含含义】
+终端更像媒介而非源头。“跟你一起走”暗示玩家把异常带出了房间。这不是驱逐，而是异常位置的转移。`,
+"结局二：错误的出口":`【剧情解析】
+门后并非外部，而是同一空间的变体。照片中的人不是玩家，拍摄时间又早于当前记录，打破身份与时间的对应。
+
+【隐含含义】
+出口可能只是空间循环的一部分。玩家以为离开，实际进入另一份记录；“错误”既指出口，也指对现实边界的误判。`,
+"结局三：被看见的人":`【剧情解析】
+玩家主动看向人影，终端随即确认观察对象。凝视让玩家身份被系统锁定。
+
+【隐含含义】
+恐怖从“有东西在看我”转为“我也参与观察”。玩家不再只是操作者，而成为记录内部的对象。`,
+"结局四：循环记录":`【剧情解析】
+房间回到开场状态，终端再次询问玩家是否独自一人，形成首尾闭环。
+
+【隐含含义】
+循环不只是重置，而是把玩家选择纳入系统。重新开始可能是同一事件再次发生；多周目文本暗示终端记得此前访问。`,
+"结局五：被删除的记录":`【剧情解析】
+玩家尝试结束记录，终端否认玩家存在，但影子仍留在墙上。文字删除没有抹去残留。
+
+【隐含含义】
+记录与存在并不等价。系统可以删除叙述，却无法清除所有痕迹；影子也可理解为玩家在游戏之外留下的痕迹。`,
+"隐藏结局：记录之外":`【剧情解析】
+终端将观察者标记为玩家、被观察对象标记为房间，颠倒此前的主客关系。异常想逃离的并非房间，而是玩家的注视。
+
+【隐含含义】
+故事把游戏媒介本身纳入剧情：玩家的观看与反复进入构成囚笼。最后的敲门反转观察关系，终端开始确认玩家是否独自一人。它不揭示实体本质，而让玩家成为被确认的对象。`
+};
+function renderCollection(){const list=document.querySelector("#collectionList"),detail=document.querySelector("#endingDetail");list.innerHTML="";detail.textContent="选择一个已解锁的结局以查看详细解析。";const unlocked=new Set(endingHistory);["结局一：断电者","结局二：错误的出口","结局三：被看见的人","结局四：循环记录","结局五：被删除的记录","隐藏结局：记录之外"].forEach(name=>{const b=document.createElement("button");if(unlocked.has(name)){b.textContent="▣ "+name;b.onclick=()=>{detail.textContent=name+"\n\n"+(endingAnalyses[name]||"暂无解析。");};}else{b.textContent=name.startsWith("隐藏")?"▧ 隐藏结局：未解锁":"▧ "+name+"（未解锁）";b.disabled=true;b.style.opacity=".45";}list.appendChild(b);});}\nfunction resetRuns(){
 if(!confirm('确定清除所有多周目记录与结局收集吗？此操作无法撤销。'))return;document.querySelector('#collectionPanel').hidden=true;document.querySelector('#collectionToggle').textContent='结局收集';
 try{['wbegame_runs','wbegame_endings','wbegame_visits','wbegame_laststep','wbegame_choices'].forEach(k=>localStorage.removeItem(k));}catch(e){}
 scene.textContent='记录已清除。\\n\\n终端重新启动。\\n“请确认你是独自一人。”';
