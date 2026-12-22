@@ -37,7 +37,7 @@ body.corrupt main{filter:contrast(1.13) saturate(.55);transform:translateX(1px)}
 <body><div id="scan"></div><div id="entity">◉</div><div id="observer">◉</div><div id="terminalLine">你以为离开了？</div>
 <main><div id="counter">记录 00</div><div id="status">系统状态：正常</div><h1>你不该在这里</h1><small>一段关于房间、记忆，以及某个不肯离开的东西的记录。</small>
 <div id="scene">你醒来时，房间里只有一扇门和一台旧终端。\n\n终端上显示着：\n“请确认你是独自一人。”</div>
-<div id="choices"><button onclick="start()">我独自一人。 [开始]</button></div><div style="margin-top:12px"><button id="soundToggle" onclick="toggleSound()">声音：开启</button></div><div id="log">建议戴上耳机。请允许声音播放。</div></main>
+<div id="choices"><button onclick="start()">我独自一人。 [开始]</button></div><div style="margin-top:12px"><button id="soundToggle" onclick="toggleSound()">声音：开启</button><button id="resetRuns" onclick="resetRuns()">清除周目记录</button></div><div id="log">建议戴上耳机。请允许声音播放。</div></main>
 <script>
 const scene=document.querySelector('#scene'),choices=document.querySelector('#choices'),status=document.querySelector('#status'),counter=document.querySelector('#counter'),entity=document.querySelector('#entity');
 let step=0,seen=[],started=false,hauntTimers=[];
@@ -46,6 +46,16 @@ function initAudio(){if(!soundEnabled)return;try{audioCtx=audioCtx||new (window.
 function tone(freq,duration,type='sine',volume=.12,slide=0){if(!soundEnabled)return;initAudio();if(!audioCtx||!masterGain)return;try{let o=audioCtx.createOscillator(),g=audioCtx.createGain(),now=audioCtx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(1,freq+slide),now+duration);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(volume,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(masterGain);o.start(now);o.stop(now+duration+.03);}catch(e){}}
 function noiseBurst(duration=.22,volume=.07){if(!soundEnabled)return;initAudio();if(!audioCtx||!masterGain)return;try{let n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);let src=audioCtx.createBufferSource(),g=audioCtx.createGain();g.gain.value=volume;src.buffer=buf;src.connect(g);g.connect(masterGain);src.start();}catch(e){}}
 function toggleSound(){soundEnabled=!soundEnabled;document.querySelector('#soundToggle').textContent='声音：'+(soundEnabled?'开启':'关闭');if(soundEnabled)initAudio();else if(masterGain)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);else return;if(soundEnabled&&masterGain)masterGain.gain.setTargetAtTime(.22,audioCtx.currentTime,.15);}
+function resetRuns(){
+if(!confirm('确定清除所有多周目记录与结局收集吗？此操作无法撤销。'))return;
+try{['wbegame_runs','wbegame_endings','wbegame_visits','wbegame_laststep','wbegame_choices'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+scene.textContent='记录已清除。\\n\\n终端重新启动。\\n“请确认你是独自一人。”';
+status.textContent='系统状态：记录已清除';
+counter.textContent='记录 00';
+document.title='你不该在这里';
+choices.innerHTML='<button onclick="location.reload()">重新开始</button>';
+document.querySelector('#log').textContent='周目计数、访问记录与结局收集已重置。';
+}
 const scenes=[
 ["你按下确认键。屏幕闪了一下。\n\n“很好。我们可以开始了。”","检查门","查看终端"],
 ["门没有把手。你记得它刚才有。\n\n终端发出轻微的嗡鸣。","敲门","读终端"],
