@@ -71,6 +71,15 @@ function whisperMoment(){if(!started||!soundEnabled)return;noiseBurst(.8,.025);t
 document.addEventListener('visibilitychange',()=>{if(!started)return;if(document.hidden){document.title='别把我留在这里';}else{document.title='你不该在这里';if(step>=4){status.textContent='系统状态：它知道你回来了';scareFlash();whisperMoment();}}});
 window.addEventListener('blur',()=>{if(started&&step>=5){document.title='不要离开';status.textContent='系统状态：视线中断';}});
 window.addEventListener('focus',()=>{if(started){document.title='你不该在这里';if(step>=7){scareFlash();status.textContent='系统状态：它还在看';}}});
+function endingFor(){
+const picks={};seen.forEach(x=>{const p=x.split(':');picks[Number(p[0])]=Number(p[1]);});
+const second=seen.filter(x=>x.endsWith(':1')).length;
+if(picks[8]===0)return {name:'结局一：断电者',text:'你拔掉了电源。\n\n房间陷入黑暗。你摸索着推开门，走进了走廊。\n身后，终端屏幕在没有电源的情况下亮起。\n\n“谢谢你。现在我可以跟你一起走了。”'};
+if(picks[6]===0&&picks[5]===0)return {name:'结局二：错误的出口',text:'你走进门后的房间。\n\n门在你身后合上。终端前的人影消失了。\n你终于看见屏幕上的照片：\n照片里的人不是你。\n\n照片拍摄时间：昨天。'};
+if(picks[7]===1)return {name:'结局三：被看见的人',text:'你看向人影。它也看向你。\n\n屏幕上出现你的名字——即使你从未输入。\n记录状态更新：观察对象已确认。\n\n从此，终端不再询问你是否独自一人。'};
+if(second>=5)return {name:'结局四：循环记录',text:'你选择了退后、等待、忽略。\n\n房间恢复最初的样子。终端显示：\n“请确认你是独自一人。”\n\n你醒来时，房间里只有一扇门和一台旧终端。'};
+return {name:'结局五：被删除的记录',text:'你尝试结束记录。\n\n终端上的文字逐行消失。最后只剩下一句：\n“这里从来没有记录过你。”\n\n屏幕熄灭。你的影子仍然留在墙上。'};
+}
 function render(){
 counter.textContent='记录 '+String(step).padStart(2,'0');
 const data=scenes[Math.min(step,scenes.length-1)];
@@ -82,7 +91,7 @@ if(step===2){setTimeout(()=>{if(step===2){entity.style.display='grid';entity.sty
 if(step===4||step===7){setTimeout(()=>{if(started&&step===4||started&&step===7){status.textContent='系统状态：输入来自你身后';noiseBurst(.65,.035);}},2500);}
 if(step===9){setTimeout(()=>{if(started&&step===9){document.title='你不该在这里';status.textContent='系统状态：记录未结束';}},4000);}
 else {document.body.classList.remove('glitch');entity.style.display='none';status.textContent=step>4?'系统状态：有人正在读取':'系统状态：正常';}
-if(step===9){document.body.classList.add('watched','terminal');choices.innerHTML='';let b=document.createElement('button');b.textContent='结束记录';b.onclick=()=>{scene.textContent='记录已结束。\n\n……\n\n你仍然在房间里。';choices.innerHTML='<button onclick="location.reload()">重新开始</button>';status.textContent='系统状态：记录结束';};choices.appendChild(b);}
+if(step===9){const ending=endingFor();document.body.classList.add('watched','terminal');scene.textContent='记录已抵达终点。\n\n终端正在根据你的选择生成结局……\n\n'+ending.name;choices.innerHTML='';let b=document.createElement('button');b.textContent='查看结局';b.onclick=()=>{scene.textContent=ending.name+'\n\n'+ending.text;choices.innerHTML='<button onclick="location.reload()">重新开始</button>';status.textContent='系统状态：结局已记录';document.title=ending.name;};choices.appendChild(b);}
 }
 function advance(choice){
 seen.push(step+':'+choice);step=Math.min(step+1,9);try{localStorage.setItem('wbegame_laststep',String(step));localStorage.setItem('wbegame_choices',JSON.stringify(seen));}catch(e){}
