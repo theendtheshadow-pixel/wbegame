@@ -33,10 +33,11 @@ body.terminal #terminalLine{opacity:.8}
 body.corrupt main{filter:contrast(1.13) saturate(.55);transform:translateX(1px)}
 @media(prefers-reduced-motion:reduce){body.glitch{animation:none}body.haunt main{animation:none}}
 #collectionPanel{margin-top:16px;border:1px solid #333;padding:14px;background:#09090b}#collectionList{display:flex;flex-wrap:wrap;gap:5px}#collectionList button{font-size:13px;padding:8px 10px}#endingDetail{white-space:pre-wrap;color:#aaa;border-top:1px solid #292929;margin-top:12px;padding-top:12px;font-size:14px;min-height:30px}
-</style>
+
+#milkFrog{display:none;position:fixed;right:18px;bottom:18px;z-index:9;text-align:center;background:#08090b;border:1px solid #4b6b25;padding:10px 12px;color:#d6ef72;box-shadow:0 0 18px #31420c;font:13px monospace;transform:rotate(2deg)}#milkFrog .frog{font-size:58px;filter:hue-rotate(35deg) saturate(1.5);line-height:1.1}#milkFrog.show{display:block;animation:frogPop .45s steps(2,end)}@keyframes frogPop{0%{transform:scale(.1) rotate(-20deg)}70%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1) rotate(2deg)}}</style>
 <!-- Syntax repair deployment -->
 </head>
-<body><div id="scan"></div><div id="entity">◉</div><div id="observer">◉</div><div id="terminalLine">你以为离开了？</div>
+<body><div id="scan"></div><div id="entity">◉</div><div id="observer">◉</div><div id="terminalLine">你以为离开了？</div><div id="milkFrog"><div class="frog">🐸</div>奶蛙：核验员身份已确认。<br>【异常】请勿给它发工牌。</div>
 <main><div id="counter">记录 00</div><div id="status">系统状态：正常</div><h1>你不该在这里</h1><small>一份关于两次入场、一次离场，以及一名身份不明核验员的异常报告。</small>
 <div id="scene">你醒来时，房间里只有一扇门和一台旧终端。\n\n终端上显示着：\n“请确认你是独自一人。”</div>
 <div id="choices"><button onclick="start()">开始核验</button></div><div style="margin-top:12px"><button id="soundToggle" onclick="toggleSound()">声音：开启</button></div><div id="log">建议戴上耳机。请允许声音播放。</div><div style="margin-top:10px"><button id="collectionToggle" onclick="toggleCollection()">结局收集</button></div><section id="collectionPanel" hidden><div style="color:#aaa;margin-bottom:8px">已记录的结局</div><div id="collectionList"></div><div id="endingDetail">选择已解锁结局查看解析。</div></section></main>
@@ -70,6 +71,9 @@ if(visitCount>1){document.querySelector('#status').textContent='系统状态：�
 function startObserver(){if(observerTimer)clearInterval(observerTimer);observerTimer=setInterval(()=>{if(!started)return;if(Math.random()<(step>=3?.22:.07)){document.body.classList.add('observed','watched');document.title=step>=6?'别看它':'你不该在这里';if(step>=5){status.textContent='系统状态：它在你身后';document.body.classList.add('terminal');}setTimeout(()=>{document.body.classList.remove('observed');if(Math.random()<.6)document.body.classList.remove('watched');},1800+Math.random()*2600);}},5200);}
 document.addEventListener('mousemove',()=>{document.body.style.setProperty('--eye-x',Math.random()*100+'%');document.body.style.setProperty('--eye-y',Math.random()*100+'%');if(mouseStillTimer)clearTimeout(mouseStillTimer);mouseStillTimer=setTimeout(()=>{if(started&&step>=4){document.body.classList.add('watched');status.textContent='系统状态：你停止移动了';setTimeout(()=>document.body.classList.remove('watched'),2400);}},9000);});
 window.addEventListener('pageshow',()=>{if(started&&previousStep>=5){document.body.classList.add('glitch');status.textContent='系统状态：离开没有生效';setTimeout(()=>document.body.classList.remove('glitch'),700);}});
+
+// 隐藏彩蛋：连续点击记录计数器七次，奶蛙会短暂现身。
+let frogClicks=0,frogClickReset=null;counter.addEventListener("click",()=>{frogClicks++;if(frogClickReset)clearTimeout(frogClickReset);frogClickReset=setTimeout(()=>frogClicks=0,2600);if(frogClicks>=7){frogClicks=0;const frog=document.querySelector("#milkFrog");frog.classList.add("show");tone(520,.18,"square",.08);setTimeout(()=>frog.classList.remove("show"),6500);status.textContent="系统状态：检测到一只奶蛙";}});
 function start(){started=true;runCount++;try{localStorage.setItem('wbegame_runs',String(runCount));}catch(e){}startObserver();initAudio();tone(180,.45,'triangle',.1,-90);step=0;document.body.classList.add('haunt');setTimeout(()=>{if(started)status.textContent='系统状态：请勿回头';},14000);render();}
 function scareFlash(){document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');setTimeout(()=>document.body.classList.remove('flash'),160);}
 function whisperMoment(){if(!started||!soundEnabled)return;noiseBurst(.8,.025);tone(39,1.4,'sine',.055,-8);document.body.classList.add('whisper');setTimeout(()=>document.body.classList.remove('whisper'),1800);}
