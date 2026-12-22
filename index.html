@@ -38,6 +38,7 @@ body.corrupt main{filter:contrast(1.13) saturate(.55);transform:translateX(1px)}
 <main><div id="counter">记录 00</div><div id="status">系统状态：正常</div><h1>你不该在这里</h1><small>一段关于房间、记忆，以及某个不肯离开的东西的记录。</small>
 <div id="scene">你醒来时，房间里只有一扇门和一台旧终端。\n\n终端上显示着：\n“请确认你是独自一人。”</div>
 <div id="choices"><button onclick="start()">我独自一人。 [开始]</button></div><div style="margin-top:12px"><button id="soundToggle" onclick="toggleSound()">声音：开启</button><button id="collectionToggle" onclick="toggleCollection()">结局收集</button><button id="resetRuns" onclick="resetRuns()">清除周目记录</button></div><div id="log">建议戴上耳机。请允许声音播放。</div><section id="collectionPanel" hidden><h2>结局收集档案</h2><p class="muted">已记录的结局可查看解析。未解锁内容保持封存。</p><div id="collectionList"></div><div id="endingDetail"></div><button onclick="closeCollection()">返回游戏</button></section></main>
+<script>window.addEventListener('error',function(e){var box=document.createElement('pre');box.style.cssText='position:fixed;z-index:9999;inset:8px;background:#200;color:#f99;padding:12px;white-space:pre-wrap;overflow:auto';box.textContent='脚本错误：'+(e.message||'未知错误')+'\n位置：'+(e.filename||'')+':'+e.lineno;document.body.appendChild(box);});</script>
 <script>
 const scene=document.querySelector('#scene'),choices=document.querySelector('#choices'),status=document.querySelector('#status'),counter=document.querySelector('#counter'),entity=document.querySelector('#entity');
 let step=0,seen=[],started=false,hauntTimers=[];
