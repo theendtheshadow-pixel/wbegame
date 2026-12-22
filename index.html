@@ -33,6 +33,7 @@ body.terminal #terminalLine{opacity:.8}
 body.corrupt main{filter:contrast(1.13) saturate(.55);transform:translateX(1px)}
 @media(prefers-reduced-motion:reduce){body.glitch{animation:none}body.haunt main{animation:none}}
 </style>
+<!-- Syntax repair deployment -->
 </head>
 <body><div id="scan"></div><div id="entity">◉</div><div id="observer">◉</div><div id="terminalLine">你以为离开了？</div>
 <main><div id="counter">记录 00</div><div id="status">系统状态：正常</div><h1>你不该在这里</h1><small>一段关于房间、记忆，以及某个不肯离开的东西的记录。</small>
@@ -47,7 +48,9 @@ function tone(freq,duration,type='sine',volume=.12,slide=0){if(!soundEnabled)ret
 function noiseBurst(duration=.22,volume=.07){if(!soundEnabled)return;initAudio();if(!audioCtx||!masterGain)return;try{let n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);let src=audioCtx.createBufferSource(),g=audioCtx.createGain();g.gain.value=volume;src.buffer=buf;src.connect(g);g.connect(masterGain);src.start();}catch(e){}}
 function toggleSound(){soundEnabled=!soundEnabled;document.querySelector('#soundToggle').textContent='声音：'+(soundEnabled?'开启':'关闭');if(soundEnabled)initAudio();else if(masterGain)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);else return;if(soundEnabled&&masterGain)masterGain.gain.setTargetAtTime(.22,audioCtx.currentTime,.15);}
 const scenes=[
-["你按下确认键。屏幕闪了一下。\n\n“很好。我们可以开始了。”","检查门","查看终端"],
+[`你按下确认键。屏幕闪了一下。
+
+“很好。我们可以开始了。”`,"检查门","查看终端"],
 ["门没有把手。你记得它刚才有。\n\n终端发出轻微的嗡鸣。","敲门","读终端"],
 ["终端显示一张模糊的房间照片。\n照片里，你正站在终端前。\n\n拍摄时间：明天。","关闭屏幕","仔细看照片"],
 ["你听见身后有椅子拖动的声音。\n房间里没有椅子。","回头","不要回头"],
