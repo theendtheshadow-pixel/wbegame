@@ -32,13 +32,14 @@ body.observed #observer{opacity:.16;transform:translate(-50%,-50%) scale(1)}
 body.terminal #terminalLine{opacity:.8}
 body.corrupt main{filter:contrast(1.13) saturate(.55);transform:translateX(1px)}
 @media(prefers-reduced-motion:reduce){body.glitch{animation:none}body.haunt main{animation:none}}
+#collectionPanel{margin-top:16px;border:1px solid #333;padding:14px;background:#09090b}#collectionList{display:flex;flex-wrap:wrap;gap:5px}#collectionList button{font-size:13px;padding:8px 10px}#endingDetail{white-space:pre-wrap;color:#aaa;border-top:1px solid #292929;margin-top:12px;padding-top:12px;font-size:14px;min-height:30px}
 </style>
 <!-- Syntax repair deployment -->
 </head>
 <body><div id="scan"></div><div id="entity">◉</div><div id="observer">◉</div><div id="terminalLine">你以为离开了？</div>
 <main><div id="counter">记录 00</div><div id="status">系统状态：正常</div><h1>你不该在这里</h1><small>一段关于房间、记忆，以及某个不肯离开的东西的记录。</small>
 <div id="scene">你醒来时，房间里只有一扇门和一台旧终端。\n\n终端上显示着：\n“请确认你是独自一人。”</div>
-<div id="choices"><button onclick="start()">我独自一人。 [开始]</button></div><div style="margin-top:12px"><button id="soundToggle" onclick="toggleSound()">声音：开启</button></div><div id="log">建议戴上耳机。请允许声音播放。</div></main>
+<div id="choices"><button onclick="start()">我独自一人。 [开始]</button></div><div style="margin-top:12px"><button id="soundToggle" onclick="toggleSound()">声音：开启</button></div><div id="log">建议戴上耳机。请允许声音播放。</div><div style="margin-top:10px"><button id="collectionToggle" onclick="toggleCollection()">结局收集</button></div><section id="collectionPanel" hidden><div style="color:#aaa;margin-bottom:8px">已记录的结局</div><div id="collectionList"></div><div id="endingDetail">选择已解锁结局查看解析。</div></section></main>
 <script>
 const scene=document.querySelector('#scene'),choices=document.querySelector('#choices'),status=document.querySelector('#status'),counter=document.querySelector('#counter'),entity=document.querySelector('#entity');
 let step=0,seen=[],started=false,hauntTimers=[];
@@ -117,5 +118,9 @@ if(Math.random()<.32){noiseBurst(.5,.09);tone(55,.8,'sawtooth',.08,-20);scene.te
 else render();
 if(step===5&&Math.random()<.6){setTimeout(()=>{document.title='我看见你了';},1200)}
 }
+
+const endingNotes={"结局一：断电者":"【剧情解析】你切断设备供电，却无法阻止屏幕继续亮起。异常并不依赖终端本身。\n\n【隐含含义】逃离媒介不等于摆脱被观察。","结局二：错误的出口":"【剧情解析】看似通往出口的门把你带入另一个相同空间，照片却证明身份已错位。\n\n【隐含含义】空间重复，真实身份成为不可靠的记录。","结局三：被看见的人":"【剧情解析】你主动注视人影，系统随即确认你为观察对象。\n\n【隐含含义】观看行为让你从旁观者变成被记录者。","结局四：循环记录":"【剧情解析】选择退后、等待与忽略，使房间回到初始状态。\n\n【隐含含义】循环并非简单重置，而是记忆被困在系统里。","结局五：被删除的记录":"【剧情解析】记录被抹去，影子却留存，说明删除文本无法删除存在痕迹。\n\n【隐含含义】系统否认你曾出现，但残留证据反驳它。","隐藏结局：记录之外":"【剧情解析】观察者与被观察对象的角色发生反转，房间似乎也在试图逃离玩家的注视。\n\n【隐含含义】玩家不再只是操作者，而成为故事里的观察力量。"};
+function toggleCollection(){const p=document.querySelector("#collectionPanel");p.hidden=!p.hidden;if(!p.hidden)renderCollection();document.querySelector("#collectionToggle").textContent=p.hidden?"结局收集":"收起结局收集";}
+function renderCollection(){const list=document.querySelector("#collectionList"),detail=document.querySelector("#endingDetail");list.innerHTML="";detail.textContent="选择已解锁结局查看解析。";const names=Object.keys(endingNotes);names.forEach(name=>{const b=document.createElement("button");if(endingHistory.includes(name)){b.textContent="▣ "+name;b.onclick=()=>{detail.textContent=name+"\n\n"+endingNotes[name];};}else{b.textContent=(name.startsWith("隐藏")?"▧ 隐藏结局未解锁":"▧ "+name+"（未解锁）");b.disabled=true;b.style.opacity=".45";}list.appendChild(b);});}
 setTimeout(()=>{if(!started){document.title='你不该在这里';}},6000);
 </script></body></html>
